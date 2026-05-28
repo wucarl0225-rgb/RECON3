@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RECON">
+<meta name="theme-color" content="#f0b429">
+<meta name="description" content="RECON — Personal athlete training & recovery system">
+<title>RECON — Training System</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/core.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     ONBOARDING OVERLAY
+══════════════════════════════════════ -->
+<div class="onboarding" id="onboarding" style="display:none;">
+  <div class="onboarding-box" style="max-width:680px;">
+    <div class="onboarding-title">RECON</div>
+    <div class="onboarding-sub">▶ Select your active sports to personalise your dashboard</div>
+    <div class="sport-grid" id="sport-picker-grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));"></div>
+
+    <!-- Custom sport input -->
+    <div style="border:1px solid var(--line);padding:14px;margin:4px 0 16px;background:var(--ink3);">
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;">+ ADD YOUR OWN SPORT / ACTIVITY</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px;">
+          <label style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Activity name</label>
+          <input type="text" id="custom-sport-name" placeholder="e.g. Triathlon, Rock Climbing…"
+            style="background:var(--ink2);border:1px solid var(--line);color:var(--text);font-family:var(--font-body);font-size:13px;padding:8px 12px;outline:none;border-radius:var(--r);"
+            onkeydown="if(event.key==='Enter')addCustomSport()">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;width:80px;">
+          <label style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Icon (emoji)</label>
+          <input type="text" id="custom-sport-icon" placeholder="🏅" maxlength="2"
+            style="background:var(--ink2);border:1px solid var(--line);color:var(--text);font-family:var(--font-body);font-size:18px;padding:6px 10px;outline:none;border-radius:var(--r);text-align:center;">
+        </div>
+        <button class="btn btn-ghost" onclick="addCustomSport()" style="align-self:flex-end;padding:9px 16px;font-size:12px;">ADD</button>
+      </div>
+    </div>
+
+    <div style="font-size:11px;color:var(--muted);margin-bottom:16px;font-weight:300;">
+      ⚓ 海龍蛙兵 is always included. Select all other sports you actively train for.
+    </div>
+    <button class="btn btn-gold" onclick="confirmSports()" style="width:100%;">CONFIRM & LAUNCH</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SPORT SETTINGS MODAL
+══════════════════════════════════════ -->
+<div id="sport-settings-modal" style="display:none;position:fixed;inset:0;background:rgba(8,9,12,0.9);z-index:400;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:var(--ink2);border:1px solid var(--line);padding:32px;max-width:500px;width:100%;">
+    <div class="sec-head" style="margin-bottom:20px;">
+      <div class="tag">SPORTS</div>
+      <h2>Edit Sports</h2>
+    </div>
+    <div class="sport-grid" id="sport-settings-grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));"></div>
+    <div style="border:1px solid var(--line);padding:14px;margin:4px 0 16px;background:var(--ink3);">
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;">+ ADD YOUR OWN</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px;">
+          <label style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Activity name</label>
+          <input type="text" id="custom-sport-name" placeholder="e.g. Triathlon…"
+            style="background:var(--ink2);border:1px solid var(--line);color:var(--text);font-family:var(--font-body);font-size:13px;padding:8px 12px;outline:none;border-radius:var(--r);"
+            onkeydown="if(event.key==='Enter')addCustomSport()">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;width:72px;">
+          <label style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Emoji</label>
+          <input type="text" id="custom-sport-icon" placeholder="🏅" maxlength="2"
+            style="background:var(--ink2);border:1px solid var(--line);color:var(--text);font-family:var(--font-body);font-size:18px;padding:6px 8px;outline:none;border-radius:var(--r);text-align:center;">
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="addCustomSport()" style="align-self:flex-end;">ADD</button>
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="closeSportSettings()" style="width:100%;margin-top:8px;">DONE</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PWA INSTALL BANNER
+══════════════════════════════════════ -->
+<div class="pwa-banner" id="pwa-banner">
+  <div class="pwa-banner-text"><strong>Install App</strong> — Add to home screen for offline use</div>
+  <button class="btn btn-gold btn-sm" onclick="installPWA()">INSTALL</button>
+  <button class="btn btn-ghost btn-sm" onclick="dismissPWA()">✕</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════ -->
+<div class="app-shell">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">RC</div>
+      <div>
+        <div class="topbar-name">RECON</div>
+        <div class="topbar-sub">ROC Frogman Pipeline · Athlete OS</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="injury-badge" class="injury-badge">INJURY MODE</div>
+      <div id="topbar-clock" class="topbar-clock">--:--:-- AEST</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ══════════════════════════════════════
+         SECTION: OVERVIEW
+    ══════════════════════════════════════ -->
+    <div class="section" id="sec-overview">
+
+      <div class="sec-head">
+        <div class="tag">00</div>
+        <h2>Overview</h2>
+        <div class="rule"></div>
+        <span style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:2px;white-space:nowrap;">19 · 175cm · 70kg</span>
+      </div>
+
+      <!-- Countdowns -->
+      <div class="g2" style="margin-bottom:20px;">
+        <div class="countdown-block">
+          <div class="cd-mission">Primary Mission</div>
+          <div class="cd-name">中華民國 海龍蛙兵</div>
+          <div id="cd-frogman"></div>
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-top:10px;letter-spacing:2px;">TARGET · NOV 2028 (POST GRADUATION)</div>
+        </div>
+        <div class="countdown-block" style="background:var(--ink3);">
+          <div class="cd-mission">Varsity Tryout Window</div>
+          <div class="cd-name" style="color:var(--cyan);">Rugby / Swimming</div>
+          <div id="cd-varsity"></div>
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-top:10px;letter-spacing:2px;">TARGET · MONASH SEMESTER 2 2026</div>
+        </div>
+      </div>
+
+      <!-- Key Stats -->
+      <div class="g4" style="margin-bottom:20px;">
+        <div class="card accent-gold">
+          <div class="card-label">Days Since Injury</div>
+          <div class="card-value" id="stat-days">—</div>
+          <div class="card-sub">23 Dec 2025 · Grade 2 Ankle Tear</div>
+        </div>
+        <div class="card accent-cyan">
+          <div class="card-label">Recovery Phase</div>
+          <div class="card-value" style="font-size:22px;padding-top:8px;" id="stat-phase">—</div>
+          <div class="card-sub" id="stat-phase-sub">Calculating…</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Sessions This Month</div>
+          <div class="card-value" id="stat-workouts">0</div>
+          <div class="card-sub">Logged workouts</div>
+        </div>
+        <div class="card" id="pain-stat-card" style="display:none;">
+          <div class="card-label">Avg Pain (Last 7)</div>
+          <div class="card-value" id="stat-pain">—</div>
+          <div class="card-sub">From ankle status log</div>
+        </div>
+        <div class="card" id="no-injury-card">
+          <div class="card-label">Next Target</div>
+          <div class="card-value" style="font-size:16px;padding-top:8px;">VARSITY</div>
+          <div class="card-sub">Aug 2026 tryout window</div>
+        </div>
+      </div>
+
+      <!-- Recovery progress bars -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-label" style="margin-bottom:16px;">Recovery Milestone Tracker</div>
+        <div class="pbar-wrap">
+          <div class="pbar-head"><span>Phase 1 — Acute / RICE (Wk 1–2)</span><span style="color:var(--green);">COMPLETE ✓</span></div>
+          <div class="pbar-track"><div class="pbar-fill green" style="width:100%"></div></div>
+        </div>
+        <div style="height:10px;"></div>
+        <div class="pbar-wrap">
+          <div class="pbar-head"><span>Phase 2 — Sub-Acute / Mobility (Wk 3–6)</span><span style="color:var(--green);">COMPLETE ✓</span></div>
+          <div class="pbar-track"><div class="pbar-fill green" style="width:100%"></div></div>
+        </div>
+        <div style="height:10px;"></div>
+        <div class="pbar-wrap">
+          <div class="pbar-head"><span>Phase 3 — Functional Rehab (Wk 7–16)</span><span id="pbar-p3-lbl" style="color:var(--gold);">—</span></div>
+          <div class="pbar-track"><div class="pbar-fill" id="pbar-p3" style="width:0%"></div></div>
+        </div>
+        <div style="height:10px;"></div>
+        <div class="pbar-wrap">
+          <div class="pbar-head"><span>Phase 4 — Sport-Specific (Mo 4–9)</span><span id="pbar-p4-lbl" style="color:var(--muted);">—</span></div>
+          <div class="pbar-track"><div class="pbar-fill cyan" id="pbar-p4" style="width:0%"></div></div>
+        </div>
+        <div style="height:10px;"></div>
+        <div class="pbar-wrap">
+          <div class="pbar-head"><span>Phase 5 — Elite / Frogman Conditioning (Mo 9–30)</span><span id="pbar-p5-lbl" style="color:var(--muted);">—</span></div>
+          <div class="pbar-track"><div class="pbar-fill muted" id="pbar-p5" style="width:0%"></div></div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         SECTION: RECOVERY
+    ══════════════════════════════════════ -->
+    <div class="section" id="sec-recovery">
+
+      <div class="sec-head">
+        <div class="tag">01</div>
+        <h2>Recovery Protocol</h2>
+        <div class="rule"></div>
+      </div>
+
+      <div class="notice warn">
+        <div class="notice-icon">⚠</div>
+        <div>Grade 2 lateral ankle ligament tear — ATFL + CFL involvement (23 Dec 2025). All phases are evidence-based. Consult your physio before progressing phases. Do not rush Phase 3→4 transition.</div>
+      </div>
+
+      <div class="timeline">
+
+        <div class="tl-item done">
+          <div class="tl-status done">✓ COMPLETE</div>
+          <div class="tl-title">Phase 1 — Acute / RICE</div>
+          <div class="tl-dates">23 Dec 2025 → 05 Jan 2026 · Weeks 1–2</div>
+          <div class="tl-desc">Rest, Ice (15–20 min every 2–3h), Compression bandaging, Elevation above heart level. Crutches PRN. NSAIDs if prescribed. Goal: control inflammation, protect healing tissue. No weight-bearing exercise.</div>
+          <div class="tl-tags">
+            <span class="tl-tag done">Seated ankle pumps</span>
+            <span class="tl-tag done">Toe circles</span>
+            <span class="tl-tag done">Upper body bands</span>
+            <span class="tl-tag done">Core supine</span>
+          </div>
+        </div>
+
+        <div class="tl-item done">
+          <div class="tl-status done">✓ COMPLETE</div>
+          <div class="tl-title">Phase 2 — Sub-Acute / Mobility Restoration</div>
+          <div class="tl-dates">06 Jan 2026 → 03 Feb 2026 · Weeks 3–6</div>
+          <div class="tl-desc">Progressive weight-bearing with brace. ROM exercises (dorsiflexion, plantar flexion, inversion, eversion). Pool walking. Proprioception begins. No impact. Resistance band ankle strengthening. Upper body lifting maintained.</div>
+          <div class="tl-tags">
+            <span class="tl-tag done">Resistance band 4-way</span>
+            <span class="tl-tag done">Bilateral calf raises</span>
+            <span class="tl-tag done">Pool walking</span>
+            <span class="tl-tag done">Balance board (2pt)</span>
+            <span class="tl-tag done">Upper body lifting</span>
+          </div>
+        </div>
+
+        <div class="tl-item current">
+          <div class="tl-status current">◉ CURRENT PHASE</div>
+          <div class="tl-title">Phase 3 — Functional Rehabilitation</div>
+          <div class="tl-dates">04 Feb 2026 → 14 Apr 2026 · Weeks 7–16</div>
+          <div class="tl-desc">Full weight-bearing. Single-leg balance and proprioception drills. Swimming (freestyle + backstroke — no breaststroke kick yet). Progressive jogging: pool → treadmill → flat track. Single-leg calf raises with 3s eccentric. Ankle taping for all activity. No lateral cutting, sprinting, or contact sport.</div>
+          <div class="tl-tags">
+            <span class="tl-tag active">SL balance 60s</span>
+            <span class="tl-tag active">SL calf raises eccentric</span>
+            <span class="tl-tag active">Swimming FR/BK</span>
+            <span class="tl-tag active">Light jogging</span>
+            <span class="tl-tag active">Box step-ups</span>
+            <span class="tl-tag active">Band lateral walks</span>
+            <span class="tl-tag active">Strength lower</span>
+            <span class="tl-tag active">Boxing upper only</span>
+          </div>
+        </div>
+
+        <div class="tl-item upcoming">
+          <div class="tl-status upcoming">○ UPCOMING</div>
+          <div class="tl-title">Phase 4 — Sport-Specific Conditioning</div>
+          <div class="tl-dates">15 Apr 2026 → Sep 2026 · Months 4–9</div>
+          <div class="tl-desc">Return to full running with progressive speed/distance. Lateral shuffle and agility drills. Swimming intensity increase toward varsity standards. Rugby-specific movement patterns. Plyometrics (box jumps, lateral bounds). Martial arts footwork reintroduction. Gradual return to contact. Ankle brace mandatory for impact activity.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">5km+ running</span>
+            <span class="tl-tag">Lateral agility</span>
+            <span class="tl-tag">Swim competition pace</span>
+            <span class="tl-tag">Rugby skills</span>
+            <span class="tl-tag">Box jumps</span>
+            <span class="tl-tag">Martial arts footwork</span>
+            <span class="tl-tag">Sprints</span>
+          </div>
+        </div>
+
+        <div class="tl-item upcoming">
+          <div class="tl-status upcoming">○ UPCOMING</div>
+          <div class="tl-title">Phase 5 — Elite Military & Varsity Conditioning</div>
+          <div class="tl-dates">Oct 2026 → Nov 2028 · Pre-Enlistment Build</div>
+          <div class="tl-desc">Full volume. Frogman-specific training: 3–5km open water swims, rucking 20kg+ over sand and uneven terrain, cold water acclimatisation, long-range running (10km sub-48min), combat simulation. Varsity rugby: full contact, scrums, lineouts. Peaking for ROCN enlistment physical evaluation.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">Open water 3–5km</span>
+            <span class="tl-tag">10km sub-48min</span>
+            <span class="tl-tag">Rucking 20kg</span>
+            <span class="tl-tag">Cold exposure</span>
+            <span class="tl-tag">Full contact rugby</span>
+            <span class="tl-tag">12+ pull-ups</span>
+            <span class="tl-tag">Plank 1:50</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Phase 3 Exercise Library -->
+      <div class="sec-head" style="margin-top:20px;">
+        <div class="tag">EX</div>
+        <h2>Phase 3 Exercise Library</h2>
+        <div class="rule"></div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr><th>Exercise</th><th>Sets × Reps</th><th>Key Cue</th><th>Freq</th><th>Progress To</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Single-leg balance</td><td>3 × 60s / side</td><td>Eyes open → closed → foam pad</td><td>Daily</td><td>Unstable surface + arm perturbation</td></tr>
+          <tr><td>Resistance band 4-way</td><td>3 × 20 each dir.</td><td>Heel planted, slow eccentric</td><td>Daily</td><td>Heavier band, standing on one leg</td></tr>
+          <tr><td>SL calf raise (eccentric)</td><td>3 × 15 (3s lower)</td><td>Full ROM on step edge</td><td>5×/wk</td><td>Weighted 5→15kg</td></tr>
+          <tr><td>Box step-up</td><td>3 × 12 / side</td><td>Control descent, no knee cave</td><td>4×/wk</td><td>Higher box, weighted vest</td></tr>
+          <tr><td>Band lateral walk</td><td>3 × 20 each way</td><td>Slight hip hinge, toes forward</td><td>4×/wk</td><td>Monster walk → lateral bounds</td></tr>
+          <tr><td>Swimming (FR/BK)</td><td>30–60 min</td><td>No breaststroke kick yet</td><td>4–5×/wk</td><td>Add butterfly, pace work, 1500m TT</td></tr>
+          <tr><td>Pool jogging</td><td>20 min</td><td>Chest-deep, normal gait</td><td>3×/wk</td><td>Shallow water → treadmill → outdoor flat</td></tr>
+          <tr><td>Flat track jog</td><td>5 min walk + 20 min jog</td><td>Stop if pain > 2/10 or ankle aches</td><td>3×/wk</td><td>5km continuous</td></tr>
+          <tr><td>Boxing upper (stationary)</td><td>3 × 3 min rounds</td><td>No pivoting, no footwork yet</td><td>3×/wk</td><td>Add footwork Wk 16+</td></tr>
+          <tr><td>Deadlift (bilateral)</td><td>4 × 6 @ 70–80% 1RM</td><td>Neutral spine, full foot contact</td><td>2×/wk</td><td>Single-leg RDL progression</td></tr>
+        </tbody>
+      </table>
+
+      <!-- Red flags -->
+      <div class="notice danger">
+        <div class="notice-icon">⛔</div>
+        <div>
+          <strong>STOP IMMEDIATELY if:</strong> pain exceeds 4/10 during exercise · swelling increases post-session · sharp/shooting pain · ankle gives way · limping persists 10+ min post-session · morning stiffness worsening week-on-week
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         SECTION: WEEKLY PLAN
+    ══════════════════════════════════════ -->
+    <div class="section" id="sec-weekly">
+
+      <div class="sec-head">
+        <div class="tag">02</div>
+        <h2>Weekly Training Plan</h2>
+        <div class="rule"></div>
+        <span style="font-family:var(--font-mono);font-size:9px;color:var(--gold);letter-spacing:2px;white-space:nowrap;">PHASE 3 — FUNCTIONAL REHAB</span>
+      </div>
+
+      <div class="week-grid" id="week-grid"></div>
+
+      <!-- Load Management -->
+      <div class="sec-head" style="margin-top:8px;">
+        <div class="tag">RULES</div>
+        <h2>Load Management</h2>
+        <div class="rule"></div>
+      </div>
+
+      <div class="g3">
+        <div class="card accent-green">
+          <div class="card-label">10% Rule</div>
+          <div style="font-size:12px;color:var(--body);font-weight:300;margin-top:8px;line-height:1.7;">Never increase total weekly running volume by more than 10% per week. Track minutes, not just kilometres.</div>
+        </div>
+        <div class="card accent-gold">
+          <div class="card-label">2-Day Rule</div>
+          <div style="font-size:12px;color:var(--body);font-weight:300;margin-top:8px;line-height:1.7;">If ankle is symptomatic (pain ≥ 3 or swelling), take 2 full rest days before reassessing. Do not push through.</div>
+        </div>
+        <div class="card accent-cyan">
+          <div class="card-label">Hard / Easy Alternation</div>
+          <div style="font-size:12px;color:var(--body);font-weight:300;margin-top:8px;line-height:1.7;">Never stack 2 high-intensity sessions back-to-back. Swim the day after a heavy leg session. Minimum 8h sleep.</div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         SECTION: WORKOUT LOG
+    ══════════════════════════════════════ -->
+    <div class="section" id="sec-log">
+
+      <div class="sec-head">
+        <div class="tag">03</div>
+        <h2>Workout Log</h2>
+        <div class="rule"></div>
+      </div>
+
+      <!-- Log form -->
+      <div class="form-block">
+        <div class="card-label" style="margin-bottom:14px;">+ LOG NEW SESSION</div>
+        <div class="form-row">
+          <div class="form-group" style="max-width:130px;">
+            <label>Date</label>
+            <input type="date" id="log-date">
+          </div>
+          <div class="form-group">
+            <label>Session Title</label>
+            <input type="text" id="log-title" placeholder="e.g. Pool swim 45min">
+          </div>
+          <div class="form-group" style="max-width:130px;">
+            <label>Sport</label>
+            <select id="log-sport">
+              <option value="">Any</option>
+              <option value="frogman">海龍蛙兵 Prep</option>
+              <option value="swimming">Swimming</option>
+              <option value="rugby">Rugby</option>
+              <option value="boxing">Boxing</option>
+              <option value="martialart">Martial Arts</option>
+              <option value="basketball">Basketball</option>
+              <option value="gym">Workout / Gym</option>
+              <option value="running">Running</option>
+              <option value="americanfootball">Am. Football</option>
+              <option value="soccer">Football</option>
+              <option value="cycling">Cycling</option>
+              <option value="volleyball">Volleyball</option>
+              <option value="tennis">Tennis</option>
+              <option value="crossfit">CrossFit</option>
+              <option value="yoga">Yoga / Flex</option>
+            </select>
+          </div>
+          <div class="form-group" style="max-width:130px;">
+            <label>Type</label>
+            <select id="log-type">
+              <option value="swim">Swim</option>
+              <option value="strength">Strength</option>
+              <option value="cardio">Cardio</option>
+              <option value="rehab">Rehab</option>
+              <option value="recovery">Recovery</option>
+              <option value="boxing">Boxing</option>
+              <option value="rugby">Rugby</option>
+              <option value="martial">Martial Arts</option>
+              <option value="basketball">Basketball</option>
+            </select>
+          </div>
+          <div class="form-group" style="max-width:80px;">
+            <label>Duration (min)</label>
+            <input type="number" id="log-duration" placeholder="45" min="1">
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <div class="form-group">
+            <label>Notes / observations</label>
+            <input type="text" id="log-notes" placeholder="Pain level, distances, times, how it felt…">
+          </div>
+          <button class="btn btn-gold" onclick="addLog()" style="align-self:flex-end;">LOG SESSION</button>
+        </div>
+      </div>
+
+      <!-- Filter -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+        <span style="font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">FILTER:</span>
+        <select id="log-filter-sport" onchange="renderLogs()" style="background:var(--ink2);border:1px solid var(--line);color:var(--body);font-size:12px;padding:5px 10px;outline:none;border-radius:var(--r);">
+          <option value="all">All Sports</option>
+          <option value="frogman">海龍蛙兵 Prep</option>
+          <option value="swimming">Swimming</option>
+          <option value="rugby">Rugby</option>
+          <option value="boxing">Boxing</option>
+          <option value="martialart">Martial Arts</option>
+          <option value="basketball">Basketball</option>
+          <option value="gym">Workout / Gym</option>
+          <option value="running">Running</option>
+          <option value="americanfootball">Am. Football</option>
+          <option value="soccer">Football</option>
+          <option value="cycling">Cycling</option>
+          <option value="volleyball">Volleyball</option>
+          <option value="tennis">Tennis</option>
+          <option value="crossfit">CrossFit</option>
+          <option value="yoga">Yoga / Flex</option>
+        </select>
+      </div>
+
+      <div class="log-list" id="log-list"></div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         SECTION: TARGETS
+    ══════════════════════════════════════ -->
+    <div class="section" id="sec-targets">
+
+      <div class="sec-head">
+        <div class="tag">04</div>
+        <h2>Performance Targets</h2>
+        <div class="rule"></div>
+      </div>
+
+      <!-- Frogman standards notice -->
+      <div class="notice success">
+        <div class="notice-icon">⚓</div>
+        <div><strong>海龍蛙兵 Official Standards</strong> — 3km run ≤14:45 · 10km run ≤48:00 · Pull-ups ≥12 · Sit-ups 55–68/2min · Swim 3–5km · Plank ≥1:50. Verify current ROCN requirements before enlistment.</div>
+      </div>
+
+      <!-- Frogman targets -->
+      <div class="sec-head" style="margin-top:4px;">
+        <div class="tag" style="background:var(--gold);">⚓ ROCN</div>
+        <h2>海龍蛙兵 Standards</h2>
+        <div class="rule"></div>
+      </div>
+
+      <div class="g2">
+
+        <div class="card accent-gold">
+          <div class="card-label">3km Run</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-run3k-val" style="font-size:28px;color:var(--gold);">— min</div>
+            <span class="badge badge-gold">TARGET ≤14:45</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to standard</span><span id="pb-run3k-pct">—</span></div><div class="pbar-track"><div class="pbar-fill green" id="pb-run3k-fill" style="width:0%"></div></div></div>
+        </div>
+
+        <div class="card accent-gold">
+          <div class="card-label">10km Run</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-run10k-val" style="font-size:28px;color:var(--gold);">— min</div>
+            <span class="badge badge-gold">TARGET ≤48:00</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to standard</span><span id="pb-run10k-pct">—</span></div><div class="pbar-track"><div class="pbar-fill green" id="pb-run10k-fill" style="width:0%"></div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Pull-ups (dead hang)</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-pullups-val" style="font-size:28px;">— reps</div>
+            <span class="badge badge-gold">TARGET ≥12</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to standard</span><span id="pb-pullups-pct">—</span></div><div class="pbar-track"><div class="pbar-fill" id="pb-pullups-fill" style="width:0%"></div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Sit-ups (2 min)</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-situps-val" style="font-size:28px;">— reps</div>
+            <span class="badge badge-gold">TARGET 55–68</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to 68 (optimal)</span><span id="pb-situps-pct">—</span></div><div class="pbar-track"><div class="pbar-fill" id="pb-situps-fill" style="width:0%"></div></div></div>
+        </div>
+
+        <div class="card accent-cyan">
+          <div class="card-label">Swim (continuous)</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-swim-val" style="font-size:28px;color:var(--cyan);">— km</div>
+            <span class="badge badge-cyan">TARGET 3–5km</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to 5km</span><span id="pb-swim-pct">—</span></div><div class="pbar-track"><div class="pbar-fill cyan" id="pb-swim-fill" style="width:0%"></div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Plank (continuous)</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-plank-val" style="font-size:28px;">— min</div>
+            <span class="badge badge-gold">TARGET ≥1:50</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to standard</span><span id="pb-plank-pct">—</span></div><div class="pbar-track"><div class="pbar-fill" id="pb-plank-fill" style="width:0%"></div></div></div>
+        </div>
+
+      </div>
+
+      <!-- Varsity targets -->
+      <div class="sec-head" style="margin-top:8px;">
+        <div class="tag" style="background:var(--cyan);color:var(--ink);">VARSITY</div>
+        <h2>Varsity Targets</h2>
+        <div class="rule"></div>
+      </div>
+
+      <div class="notice info">
+        <div class="notice-icon">ℹ</div>
+        <div>Your 50m freestyle is 38s — projecting ~80s for 100m. Target for swimming varsity is ≤58s. Your 2750m continuous swim (90min) puts you at 55% of the frogman 5km standard — solid base to build from.</div>
+      </div>
+
+      <div class="g2">
+        <div class="card accent-cyan">
+          <div class="card-label">100m Freestyle (Swimming Varsity)</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-swim100-val" style="font-size:28px;color:var(--cyan);">— sec</div>
+            <span class="badge badge-cyan">TARGET ≤58s</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to target</span><span id="pb-swim100-pct">—</span></div><div class="pbar-track"><div class="pbar-fill cyan" id="pb-swim100-fill" style="width:0%"></div></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:300;">Note: 50m split is 38s — your 100m time will improve with turns and endurance training</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Bench Press 1RM (Rugby Varsity)</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-bench-val" style="font-size:28px;">— kg</div>
+            <span class="badge badge-gold">TARGET ≥70kg (BW)</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to bodyweight</span><span id="pb-bench-pct">—</span></div><div class="pbar-track"><div class="pbar-fill" id="pb-bench-fill" style="width:0%"></div></div></div>
+        </div>
+        <div class="card accent-green">
+          <div class="card-label">Push-ups (max set)</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div class="card-value" id="pb-pushup-val" style="font-size:28px;color:var(--green);">— reps</div>
+            <span class="badge badge-green">CURRENT 65 · TARGET 80+</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-head"><span>Progress to elite standard</span><span id="pb-pushup-pct">—</span></div><div class="pbar-track"><div class="pbar-fill green" id="pb-pushup-fill" style="width:0%"></div></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:300;">65 reps is strong — push toward 80+ for frogman conditioning</div>
+        </div>
+      </div>
+
+      <!-- Update PBs -->
+      <div class="form-block" style="margin-top:8px;">
+        <div class="card-label" style="margin-bottom:14px;">UPDATE PERSONAL BESTS</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Metric</label>
+            <select id="pb-metric">
+              <option value="pushup">Push-ups (max reps)</option>
+              <option value="run3k">3km Run (mm:ss)</option>
+              <option value="run10k">10km Run (mm:ss)</option>
+              <option value="pullups">Pull-ups (reps)</option>
+              <option value="situps">Sit-ups/2min (reps)</option>
+              <option value="swim">Swim distance (km)</option>
+              <option value="plank">Plank (mm:ss)</option>
+              <option value="swim100">100m Freestyle (seconds)</option>
+              <option value="bench">Bench 1RM (kg)</option>
+            </select>
+          </div>
+          <div class="form-group" style="max-width:140px;">
+            <label>Value</label>
+            <input type="text" id="pb-value" placeholder="14:30 or 12 or 65">
+          </div>
+          <div class="form-group" style="max-width:140px;">
+            <label>Date tested</label>
+            <input type="date" id="pb-date">
+          </div>
+          <button class="btn btn-gold" onclick="updatePB()" style="align-self:flex-end;">UPDATE PB</button>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         SECTION: DAILY CHECK-IN
+    ══════════════════════════════════════ -->
+    <div class="section" id="sec-daily">
+
+      <div class="sec-head">
+        <div class="tag">05</div>
+        <h2>Daily Check-In</h2>
+        <div class="rule"></div>
+      </div>
+
+      <!-- Injury mode toggle -->
+      <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="card-label">Injury Mode</div>
+          <div style="font-size:12px;color:var(--body);font-weight:300;margin-top:2px;">Enable to track ankle pain, swelling, and stability. Only visible when active.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="toggleInjury(true)" id="inj-on-btn">ENABLE</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleInjury(false)" id="inj-off-btn">DISABLE</button>
+        </div>
+      </div>
+
+      <!-- Injury tracking (conditional) -->
+      <div id="injury-section" style="display:none;">
+        <div class="sec-head">
+          <div class="tag" style="background:var(--red);color:white;">ANKLE</div>
+          <h2>Ankle Status</h2>
+          <div class="rule"></div>
+        </div>
+        <div class="g2" style="margin-bottom:16px;">
+          <div class="card accent-red">
+            <div class="card-label" style="margin-bottom:10px;">Pain Level (0 = none · 10 = severe)</div>
+            <div class="pain-row" id="pain-row"></div>
+          </div>
+          <div class="card">
+            <div class="card-label" style="margin-bottom:8px;">Swelling</div>
+            <div class="chip-row">
+              <div class="chip swell-chip" onclick="selectChip('swell-chip','none',this)">None</div>
+              <div class="chip swell-chip" onclick="selectChip('swell-chip','mild',this)">Mild</div>
+              <div class="chip swell-chip" onclick="selectChip('swell-chip','moderate',this)">Moderate</div>
+              <div class="chip swell-chip" onclick="selectChip('swell-chip','severe',this)">Severe</div>
+            </div>
+            <div class="card-label" style="margin-top:14px;margin-bottom:8px;">Stability</div>
+            <div class="chip-row">
+              <div class="chip stab-chip" onclick="selectChip('stab-chip','stable',this)">Stable</div>
+              <div class="chip stab-chip" onclick="selectChip('stab-chip','slightly-off',this)">Slightly off</div>
+              <div class="chip stab-chip" onclick="selectChip('stab-chip','unstable',this)">Unstable</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-block" style="margin-bottom:20px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Notes</label>
+              <textarea id="status-notes" placeholder="Any notes about ankle today…"></textarea>
+            </div>
+            <button class="btn btn-gold" onclick="logStatus()" style="align-self:flex-end;">LOG ANKLE</button>
+          </div>
+        </div>
+        <div class="sec-head">
+          <div class="tag">HISTORY</div>
+          <h2>Ankle History</h2>
+          <div class="rule"></div>
+        </div>
+        <div class="card" style="max-height:300px;overflow-y:auto;margin-bottom:20px;">
+          <div id="status-history"></div>
+        </div>
+      </div>
+
+      <!-- Sleep -->
+      <div class="sec-head">
+        <div class="tag" style="background:var(--purple);color:white;">💤</div>
+        <h2>Sleep</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="g2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-label" style="margin-bottom:10px;">Hours slept last night</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <input type="range" id="sleep-slider" class="sleep-slider" min="3" max="12" step="0.5" value="8" oninput="updateSleepDisplay()">
+            <div style="font-family:var(--font-display);font-size:28px;color:var(--bright);min-width:50px;" id="sleep-display">8h</div>
+          </div>
+          <div class="card-label" style="margin-bottom:8px;">Quality</div>
+          <div class="chip-row">
+            <div class="chip qual-chip" data-val="poor" onclick="selectChip('qual-chip','poor',this)">Poor</div>
+            <div class="chip qual-chip" data-val="okay" onclick="selectChip('qual-chip','okay',this)">Okay</div>
+            <div class="chip qual-chip" data-val="good" onclick="selectChip('qual-chip','good',this)">Good</div>
+            <div class="chip qual-chip" data-val="great" onclick="selectChip('qual-chip','great',this)">Great</div>
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <label>Notes (optional)</label>
+            <input type="text" id="sleep-notes" placeholder="Woke up early, vivid dreams…">
+          </div>
+          <button class="btn btn-gold" onclick="logSleep()" style="margin-top:12px;width:100%;">LOG SLEEP</button>
+        </div>
+        <div class="card" style="max-height:300px;overflow-y:auto;">
+          <div class="card-label" style="margin-bottom:10px;">Last 14 nights</div>
+          <div id="sleep-history"></div>
+        </div>
+      </div>
+
+      <!-- Hydration -->
+      <div class="sec-head">
+        <div class="tag" style="background:var(--cyan);color:var(--ink);">💧</div>
+        <h2>Hydration</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-label" style="margin-bottom:10px;">Today's water intake (glasses / 250ml)</div>
+        <div class="hydration-bar-wrap">
+          <button class="water-btn" onclick="removeWater()">−</button>
+          <div class="water-count" id="water-count">0</div>
+          <button class="water-btn" onclick="addWater()">+</button>
+          <div style="flex:1;">
+            <div class="pbar-track"><div class="pbar-fill cyan" id="water-bar" style="width:0%"></div></div>
+            <div class="water-label" style="margin-top:4px;"><span id="water-pct">0%</span> of daily target (8 glasses / 2L)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nutrition -->
+      <div class="sec-head">
+        <div class="tag" style="background:var(--green);color:var(--ink);">🥗</div>
+        <h2>Nutrition</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="form-block" style="margin-bottom:12px;">
+        <div class="card-label" style="margin-bottom:14px;">LOG TODAY'S NUTRITION</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Calories (kcal)</label>
+            <input type="number" id="nut-cals" placeholder="2500" min="0">
+          </div>
+          <div class="form-group">
+            <label>Protein (g)</label>
+            <input type="number" id="nut-protein" placeholder="150" min="0">
+          </div>
+          <div class="form-group">
+            <label>Carbs (g)</label>
+            <input type="number" id="nut-carbs" placeholder="300" min="0">
+          </div>
+          <div class="form-group">
+            <label>Fat (g)</label>
+            <input type="number" id="nut-fat" placeholder="80" min="0">
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <div class="form-group">
+            <label>Notes</label>
+            <input type="text" id="nut-notes" placeholder="Pre-workout meal, post-swim shake…">
+          </div>
+          <button class="btn btn-gold" onclick="logNutrition()" style="align-self:flex-end;">LOG NUTRITION</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px;max-height:320px;overflow-y:auto;">
+        <div class="card-label" style="margin-bottom:10px;">Recent Entries</div>
+        <div id="nut-history"></div>
+      </div>
+
+      <!-- Progress Photos -->
+      <div class="sec-head">
+        <div class="tag">📸</div>
+        <h2>Progress Photos</h2>
+        <div class="rule"></div>
+      </div>
+      <label class="photo-drop" for="photo-input">
+        <input type="file" id="photo-input" accept="image/*" multiple>
+        <div class="photo-drop-icon">📷</div>
+        <div class="photo-drop-text">Tap to add progress photos — stored locally on your device</div>
+      </label>
+      <div class="photo-thumb-grid" id="photo-grid"></div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         SECTION: SETTINGS
+    ══════════════════════════════════════ -->
+    <div class="section" id="sec-settings">
+
+      <div class="sec-head">
+        <div class="tag">06</div>
+        <h2>Settings</h2>
+        <div class="rule"></div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-label" style="margin-bottom:10px;">Sports Profile</div>
+          <div style="font-size:12px;color:var(--body);font-weight:300;margin-bottom:14px;line-height:1.7;">
+            Change which sports appear in your workout log and targets. 海龍蛙兵 is always included.
+          </div>
+          <button class="btn btn-ghost" onclick="openSportSettings()">EDIT SPORTS</button>
+        </div>
+        <div class="card">
+          <div class="card-label" style="margin-bottom:10px;">Athlete Profile</div>
+          <table class="data-table" style="margin-bottom:0;">
+            <tr><td style="color:var(--muted);">Name</td><td>Carl Wu</td></tr>
+            <tr><td style="color:var(--muted);">Age</td><td>19</td></tr>
+            <tr><td style="color:var(--muted);">Height</td><td>175 cm</td></tr>
+            <tr><td style="color:var(--muted);">Weight</td><td>70 kg</td></tr>
+            <tr><td style="color:var(--muted);">University</td><td>Monash University Melbourne</td></tr>
+            <tr><td style="color:var(--muted);">Graduation</td><td>June 2028</td></tr>
+            <tr><td style="color:var(--muted);">Target</td><td>ROC Navy 海龍蛙兵</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-label" style="margin-bottom:10px;">Install as App (PWA)</div>
+        <div style="font-size:12px;color:var(--body);font-weight:300;margin-bottom:14px;line-height:1.7;">
+          This app can be installed on your phone for offline use. On iOS Safari: tap Share → Add to Home Screen. On Android Chrome: tap the install banner or the menu → Install App.
+        </div>
+        <button class="btn btn-gold" onclick="installPWA()">INSTALL APP</button>
+      </div>
+
+      <div class="g2">
+        <div class="card accent-green">
+          <div class="card-label" style="margin-bottom:10px;">Your Saved Data</div>
+          <div id="data-status">Loading…</div>
+        </div>
+        <div class="card accent-gold">
+          <div class="card-label" style="margin-bottom:10px;">Backup & Restore</div>
+          <div style="font-size:12px;color:var(--body);font-weight:300;margin-bottom:14px;line-height:1.7;">
+            Your data lives on this device only. Download a backup file to keep it safe or move it to another device. Restore re-imports a backup.
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="exportData()">⬇ DOWNLOAD BACKUP</button>
+            <label class="btn btn-ghost btn-sm" for="import-input" style="cursor:pointer;">⬆ RESTORE BACKUP</label>
+            <input type="file" id="import-input" accept=".json,application/json" style="display:none;" onchange="importData(event)">
+          </div>
+        </div>
+      </div>
+
+      <div class="card accent-red">
+        <div class="card-label" style="margin-bottom:10px;color:var(--red);">⚠ Danger Zone</div>
+        <div style="font-size:12px;color:var(--body);font-weight:300;margin-bottom:14px;">Clear all logged data — workouts, PBs, status entries, nutrition, sleep, and photos. This cannot be undone. Download a backup first if you want to keep it.</div>
+        <button class="btn btn-danger" onclick="clearAllData()">CLEAR ALL DATA</button>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="mobile-nav" id="mobile-nav"></nav>
+
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
